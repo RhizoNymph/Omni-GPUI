@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relay · Omni GPUI</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#15181e;color:#e1e6ee;font:15px system-ui}
+#launch{position:absolute;inset:24px;pointer-events:none}
+</style>
+<body>
+<div id="launch" role="status">Opening workspace…</div>
+<script type="module">
+import init from "../runtime/0bcd943b63999121/omni.js";
+// Rust renders the exact same buffer for playback and WAV export on every host.
+let context, source, start, offset;
+window.omniStop = () => {
+    if (source) { source.stop(); source.disconnect(); source = null; }
+};
+window.omniPlay = (samples, rate, phase) => {
+    context ??= new AudioContext();
+    context.resume();
+    window.omniStop();
+    const buffer = context.createBuffer(1, samples.length, rate);
+    buffer.getChannelData(0).set(samples);
+    source = context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(context.destination);
+    offset = phase;
+    start = context.currentTime;
+    source.start(start);
+};
+window.omniPhase = () => source ? (offset + (context.currentTime - start) / source.buffer.duration) % 1 : 0;
+window.omniDownload = bytes => {
+    const url = URL.createObjectURL(new Blob([bytes.slice()], {type:"audio/wav"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "loop.wav";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+};
+const launch = document.querySelector("#launch");
+try {
+    await init();
+    launch.remove();
+} catch (error) {
+    launch.textContent = "Could not initialize GPUI. " + error.message;
+    console.error(error);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks and layouts · Omni GPUI</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<a href="#main" class="skip">Skip to content</a>
+<header><div><a class="brand" href="./"><img src="mark.svg" alt="" width="30" height="30">Omni GPUI</a>
+<a href="gallery/">Gallery ↗</a><a href="https://github.com/RhizoNymph/Omni-GPUI">GitHub ↗</a></div></header>
+<div class="page">
+<nav aria-label="Documentation"><b>Start</b><a href="index.html">Overview</a><a href="first-app.html">Your first app</a><a href="gallery.html">Five guided demos</a><b>Authoring</b><a href="reference.html" aria-current="page">Tasks and layouts</a><a href="connectors.html">Data and persistence</a><b>Development</b><a href="build.html">Build and run</a><a href="verification.html">Verification</a><a href="publishing.html">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav>
+<details><summary>Documentation · Tasks and layouts</summary><nav><b>Start</b><a href="index.html">Overview</a><a href="first-app.html">Your first app</a><a href="gallery.html">Five guided demos</a><b>Authoring</b><a href="reference.html" aria-current="page">Tasks and layouts</a><a href="connectors.html">Data and persistence</a><b>Development</b><a href="build.html">Build and run</a><a href="verification.html">Verification</a><a href="publishing.html">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav></details>
+<main id="main"><h1>Declare tasks and choose layouts</h1>
+<h2 id="fields-and-tasks">Fields and tasks</h2>
+<p>The sample registry in <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/src/apps.rs">src/apps.rs</a> loads declarations from <a href="gallery.html">projects</a> and defines Studio and Replies. An author provides a mapping from a named field to a record and declares the tasks that use it. For example, these are the relevant parts of Studio.</p>
+<pre><code class="language-rust">Quantity {
+    key: &quot;cutoff&quot;,
+    label: &quot;Base cutoff&quot;,
+    scale: PERCENT,
+    get: |t: &amp;Track| t.cutoff,
+    set: Some(|t, value| t.cutoff = value),
+}
+</code></pre>
+<pre><code class="language-rust">Group {
+    key: &quot;filter&quot;,
+    label: &quot;Filter&quot;,
+    tasks: vec![
+        Trend { label: &quot;Simulated cutoff · one cycle&quot;, unit: &quot;%&quot;, samples: cycle },
+        Adjust(&quot;cutoff&quot;),
+    ],
+}
+</code></pre>
+<ol>
+<li>Implement <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/crates/omni/src/plan.rs">Record</a> for a serializable row with a stable ID. Use <code>validate</code> for cross-field rules. Define a <code>Spec&lt;R&gt;</code> and an initial <code>Vec&lt;R&gt;</code>. Give the document an app key and schema version. Seeds are used only on first open.</li>
+<li>Supply <code>Quantity</code> fields with integer scales, <code>Prose</code> fields and <code>Command</code> handlers. A missing setter makes a field read-only. Setters mutate a copy, and handlers run only after the availability check. Keep them deterministic and free of external side effects. Commands can update multiple fields atomically.</li>
+<li>Declare tabs, groups and tasks. Use a dedicated group containing only <code>Browse</code> to allow a collection rail. Mixed groups stay together. Add one arm such as <code>&quot;meters&quot; =&gt; bind(name, target, meters(), readings()),</code> in <code>apps::resolve</code>. Match the spec key. Use lowercase ASCII letters, digits and underscores starting with a letter.</li>
+<li>Run <code>cargo xtask plan --app meters</code>, then <code>cargo xtask dist --app meters --targets all</code>. The registry is shared between the planner and the hosts. No changes to the renderer, packaging scripts or target entry points are required for another local app.</li>
+</ol>
+<h2 id="task-reference">Task reference</h2>
+<p>The planner checks the actual Rust declaration and seed data, including duplicate IDs, scales, references, destinations, write permissions and required text capabilities. It prints sample decisions for four environments. Cargo compiles the application and the planner into each host. At runtime, the same rules run per pane using the current usable size and input mode. The generated <code>plan.txt</code> is an inspection report. A window resize never requires recompilation.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Default presentation</th>
+<th>Adaptation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browse</td>
+<td>Record list next to details</td>
+<td>Wrapping picker below 640 logical units, or inside a mixed group</td>
+</tr>
+<tr>
+<td>Inspect, Adjust</td>
+<td>Labeled value, relative drag, exact entry</td>
+<td>Touch step buttons and horizontal label drag with vertical scrolling</td>
+</tr>
+<tr>
+<td>Lookup</td>
+<td>Sortable columns with stable record IDs</td>
+<td>Summaries on narrow screens, with the same ordering and page</td>
+</tr>
+<tr>
+<td>Compare</td>
+<td>Common-scale bars with selectable records</td>
+<td>Labeled rows on compact surfaces</td>
+</tr>
+<tr>
+<td>Trend</td>
+<td>Line with range and units</td>
+<td>Sparkline on compact surfaces</td>
+</tr>
+<tr>
+<td>Passage, Compose</td>
+<td>Read-only selection or focused text editor</td>
+<td>Same editor entity survives resize and IME occlusion</td>
+</tr>
+<tr>
+<td>Invoke</td>
+<td>Labeled action</td>
+<td>Disabled state explains unmet prerequisites</td>
+</tr>
+<tr>
+<td>Choose</td>
+<td>Single choice from a validated set</td>
+<td>Options wrap and indicate selection</td>
+</tr>
+<tr>
+<td>History</td>
+<td>Newest-first transcript with speaker and author</td>
+<td>Scroll within the available height</td>
+</tr>
+<tr>
+<td>Sequence</td>
+<td>Editable bar, track mixer, transport and WAV export</td>
+<td>4, 8 or 16 steps at once, with separate mixer rows for touch</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/crates/omni/src/composition.rs">Composition rules</a> inspect groups and links between tabs when the declaration is checked. A lookup that uniquely targets a detail tab with actions can share one workspace with that detail. A source passage alongside a measured draft can become a proof. An event history with a draft and actions produces a conversation. The <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/src/ui/adaptive.rs">adaptive renderer</a> presents those roles and falls back to the regular group layout when no rule fits. Changing a title or app key has no effect on the decision. Run <code>cargo xtask plan --app relay</code> or <code>cargo xtask plan --app pulse</code> to see the reasons, widths and resolved components.</p>
+<p><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/crates/omni/src/media.rs">Media types</a> describe attributed events and bounded patterns. Relay uses local provider simulations and per-project approvals. Pulse supports one bar per loop. <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/src/audio.rs">Playback</a> is a host effect. Editing a step changes the saved pattern, while playing, stopping and exporting leave the undo stack alone.</p>
+<p><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/crates/omni/src/plan.rs">plan.rs</a> owns the task vocabulary, checks and rules. <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/src/ui.rs">ui.rs</a> owns the shared colors, typography, grouping, controls and event handling. <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/src/editor.rs">editor.rs</a> handles GPUI text input and UTF-16 ranges. <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/src/lib.rs">lib.rs</a> attaches the platform. Presentation uses IBM Plex Sans for controls, IBM Plex Serif for proofs, a dark canvas and 32 or 44 logical unit control targets. The planner accepts text scale and keyboard availability. The sample hosts currently use 100% text scale and keep keyboard commands available in touch mode.</p>
+<h2 id="reading-a-plan">Reading a plan</h2>
+<p>Run <code>cargo xtask plan --app pulse</code>. Look up the same tab in each environment. The four reports use 1120 and 390 units for pointer input and 390 and 1000 for touch.</p>
+<pre><code class="language-text">Sequencer · editable timing and transport · second column 0 px
+phone / song   collection_rail=false keyboard=false preview_capacity=0
+  songs / browse  → Picker
+  clock / adjust bpm → Stepper
+  tracks / sequence pattern → StepGrid(4)
+</code></pre>
+<p>Here the grid shows four steps at a time. Changing the page changes the visible range, leaving the 16 stored positions and current playback time intact. Switch to a pointer at the same width and the smaller targets allow eight steps.</p>
+<h2 id="predicting-a-composition">Predicting a composition</h2>
+<p>The compiler checks these patterns in order on each tab. Whole groups move together. Width thresholds are logical units after accounting for text scale.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Required declaration</th>
+<th>Wide behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sequencer</td>
+<td>Any Sequence</td>
+<td>The grid fills the surface. Other groups share a toolbar where space permits.</td>
+</tr>
+<tr>
+<td>Conversation</td>
+<td>History, Compose and Invoke</td>
+<td>From 760 units, context moves beside the transcript.</td>
+</tr>
+<tr>
+<td>Monitor</td>
+<td>A group containing only trends and readouts, with both present, plus an adjustment elsewhere</td>
+<td>From 800 units, controls sit beside the plot.</td>
+</tr>
+<tr>
+<td>Manuscript</td>
+<td>A passage-only group plus a group containing Compose and Inspect, with no Adjust on the tab</td>
+<td>From 720 units, the source stays beside the draft.</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>A lookup-only group and a passage</td>
+<td>From 920 units, the index and selected text share a view.</td>
+</tr>
+<tr>
+<td>Comparisons</td>
+<td>Multiple groups containing only Compare tasks</td>
+<td>From 920 units, the groups alternate across two columns.</td>
+</tr>
+<tr>
+<td>Flow</td>
+<td>All other tabs</td>
+<td>A separate Browse group can become a collection rail from 640 units.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A second pass follows lookup links. A tab containing just one lookup can pair with a different Flow tab that has an action and no collection of its own. Exactly one lookup must point to that destination. This becomes a <strong>Worklist</strong>. At 920 units or wider both routes are visible. Below that threshold, follow a row to its detail and return using the tabs.</p>
+<p>Try changing the title in <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/projects/parcel/mod.rs">Parcel</a> and rerun its plan. The worklist survives. Remove the actions on its detail tab and that relationship disappears. <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/tests/projects.rs">Regression tests</a> cover both cases.</p>
+
+<footer><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/docs/reference.md">Page source</a>
+<a href="connectors.html">Data and persistence →</a></footer></main>
+<aside><b>On this page</b><a href="#fields-and-tasks">Fields and tasks</a><a href="#task-reference">Task reference</a><a href="#reading-a-plan">Reading a plan</a><a href="#predicting-a-composition">Predicting a composition</a></aside>
+</div></html>

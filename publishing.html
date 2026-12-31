@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publish the site · Omni GPUI</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<a href="#main" class="skip">Skip to content</a>
+<header><div><a class="brand" href="./"><img src="mark.svg" alt="" width="30" height="30">Omni GPUI</a>
+<a href="gallery/">Gallery ↗</a><a href="https://github.com/RhizoNymph/Omni-GPUI">GitHub ↗</a></div></header>
+<div class="page">
+<nav aria-label="Documentation"><b>Start</b><a href="index.html">Overview</a><a href="first-app.html">Your first app</a><a href="gallery.html">Five guided demos</a><b>Authoring</b><a href="reference.html">Tasks and layouts</a><a href="connectors.html">Data and persistence</a><b>Development</b><a href="build.html">Build and run</a><a href="verification.html">Verification</a><a href="publishing.html" aria-current="page">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav>
+<details><summary>Documentation · Publish the site</summary><nav><b>Start</b><a href="index.html">Overview</a><a href="first-app.html">Your first app</a><a href="gallery.html">Five guided demos</a><b>Authoring</b><a href="reference.html">Tasks and layouts</a><a href="connectors.html">Data and persistence</a><b>Development</b><a href="build.html">Build and run</a><a href="verification.html">Verification</a><a href="publishing.html" aria-current="page">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav></details>
+<main id="main"><h1>Publish the site</h1>
+<p>The <a href="./">documentation</a> and <a href="gallery/">gallery</a> are one static GitHub Pages site. Source lives on <code>main</code>. A separate <code>gh-pages</code> branch contains generated files. A push to <code>main</code> alone leaves the published site unchanged.</p>
+<h2 id="prepare-a-preview">Prepare a preview</h2>
+<p>Install the <a href="build.html#webassembly">web build prerequisites</a> and Python 3.10 or newer. From the workspace root, run the following commands.</p>
+<pre><code class="language-sh">python3 -m venv target/docs-env
+source target/docs-env/bin/activate
+python3 -m pip install -r docs/requirements.txt
+scripts/pages.sh
+python3 -m http.server 8081 --bind 127.0.0.1 --directory target/pages
+</code></pre>
+<p>Open <a href="http://127.0.0.1:8081/Omni-GPUI/">the preview</a>. This serves only the generated site directory and preserves the GitHub project prefix. For Markdown or CSS edits, run <code>python3 scripts/pages.py</code> to reuse the compiled runtime. Reload after each rebuild.</p>
+<h2 id="what-to-edit">What to edit</h2>
+<ul>
+<li>Change the text in <code>docs/*.md</code>. The page order and navigation labels live in <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/scripts/pages.py">the site builder</a>. Relative links to Rust source become GitHub links.</li>
+<li>Edit <a href="style.css">style.css</a> to change the docs theme. The site uses bundled IBM Plex fonts and includes the font license.</li>
+<li>Edit <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/projects/index.html">the gallery launcher</a> to change the exercise prompts. Keep its demo keys aligned with the registry and the site builder.</li>
+<li>To change an app, edit its declaration and rebuild. All five demo routes import one shared WebAssembly module. The browser can reuse the module when you switch examples. A content hash in the asset path changes when the compiled code changes.</li>
+</ul>
+<h2 id="check-and-deploy">Check and deploy</h2>
+<p>Run the checks in <a href="verification.html">Verification</a>, then inspect the preview on a phone-sized and wide viewport. With Playwright and Chromium available, <code>node tests/pages.cjs</code> checks the preview site and its five canvases.</p>
+<p>Commit and push the source to <code>main</code> first. From a clean checkout with push access to <code>origin</code>, run the publication command.</p>
+<pre><code class="language-sh">scripts/publish-pages.sh
+</code></pre>
+<p>The script verifies that local HEAD matches the remote main branch. It builds the site, creates a separate Git index for the generated files and pushes a normal commit to <code>gh-pages</code>. It skips identical output. The deployment source in GitHub Pages settings is the root of that branch.</p>
+<p>After the Pages deployment finishes, run <code>node tests/pages.cjs https://rhizonymph.github.io/Omni-GPUI/</code>. A cached older page may take a few minutes to refresh. If a preview works locally but fails on Pages, check the deployed commit and the module request in the browser network panel.</p>
+
+<footer><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/docs/publishing.md">Page source</a>
+<a href="proposal.html">Original proposal →</a></footer></main>
+<aside><b>On this page</b><a href="#prepare-a-preview">Prepare a preview</a><a href="#what-to-edit">What to edit</a><a href="#check-and-deploy">Check and deploy</a></aside>
+</div></html>

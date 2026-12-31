@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first app · Omni GPUI</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<a href="#main" class="skip">Skip to content</a>
+<header><div><a class="brand" href="./"><img src="mark.svg" alt="" width="30" height="30">Omni GPUI</a>
+<a href="gallery/">Gallery ↗</a><a href="https://github.com/RhizoNymph/Omni-GPUI">GitHub ↗</a></div></header>
+<div class="page">
+<nav aria-label="Documentation"><b>Start</b><a href="index.html">Overview</a><a href="first-app.html" aria-current="page">Your first app</a><a href="gallery.html">Five guided demos</a><b>Authoring</b><a href="reference.html">Tasks and layouts</a><a href="connectors.html">Data and persistence</a><b>Development</b><a href="build.html">Build and run</a><a href="verification.html">Verification</a><a href="publishing.html">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav>
+<details><summary>Documentation · Your first app</summary><nav><b>Start</b><a href="index.html">Overview</a><a href="first-app.html" aria-current="page">Your first app</a><a href="gallery.html">Five guided demos</a><b>Authoring</b><a href="reference.html">Tasks and layouts</a><a href="connectors.html">Data and persistence</a><b>Development</b><a href="build.html">Build and run</a><a href="verification.html">Verification</a><a href="publishing.html">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav></details>
+<main id="main"><h1>Build your first app</h1>
+<p>Lights controls two lamps with one adjustable property. You will change a scale, add a third lamp, then register the declaration for packaging. Everything runs on sample data.</p>
+<h2 id="run-lights">Run Lights</h2>
+<p>After <a href="build.html#linux-desktop">installing the Linux prerequisites</a>, run the following command in the workspace root.</p>
+<pre><code class="language-sh">cargo run --locked --example lights
+</code></pre>
+<p>Choose Desk, drag Brightness to 80% and select Bedside. Bedside should still be at 30%. Select Desk again and choose Undo. The value returns to 60%.</p>
+<p><img src="screenshots/lights.png" alt="The same brightness setting with pointer and touch controls" loading="lazy" /></p>
+<p>The <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/examples/lights/main.rs">entry point</a> mounts the app in GPUI with an in-memory connector. The <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/examples/lights/app.rs">declaration</a> contains the data and tasks. Only the entry point depends on the windowing platform.</p>
+<h2 id="add-a-lamp">Add a lamp</h2>
+<p>Open <code>examples/lights/app.rs</code>. Add a new entry to the vector in <code>seed()</code>, keeping both existing entries.</p>
+<pre><code class="language-rust">Lamp { id: 3, name: &quot;Hall&quot;.into(), brightness: 40 },
+</code></pre>
+<p>Every record needs a stable, unique ID. A label is allowed to change. Using a row's position as its identity would send an edit to the wrong object after sorting.</p>
+<h2 id="change-an-interaction">Change an interaction</h2>
+<p>In the brightness quantity, change <code>step: 5</code> to <code>step: 10</code>. The scale now permits 0, 10, 20 and so on up to 100. Every starting value must land on the scale. Try 43 for Hall to see validation fail, then restore 40.</p>
+<pre><code class="language-sh">cargo test --locked --example lights
+cargo run --locked --example lights
+</code></pre>
+<p>Select Desk. The touch control now moves from 60% to 70% with one press. The pointer control uses the same steps. Change <code>Task::Adjust(&quot;brightness&quot;)</code> to <code>Task::Inspect(&quot;brightness&quot;)</code> to see a readout instead. Restore Adjust before continuing.</p>
+<h2 id="package-the-declaration">Package the declaration</h2>
+<p>The desktop example calls <code>mount</code> directly. For the shared packaging commands, add the following module declaration near the top of <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/src/apps.rs">src/apps.rs</a>.</p>
+<pre><code class="language-rust">#[path = &quot;../examples/lights/app.rs&quot;]
+pub mod lights;
+</code></pre>
+<p>Add this arm before the catch-all in <code>apps::resolve</code>.</p>
+<pre><code class="language-rust">&quot;lights&quot; =&gt; bind(name, target, lights::spec(), lights::seed()),
+</code></pre>
+<p>The registry key must match <code>Spec::key</code>. Now run the planner and build the desktop host.</p>
+<pre><code class="language-sh">cargo xtask plan --app lights
+cargo xtask dist --app lights --targets desktop
+dist/lights/desktop/omni-gpui
+</code></pre>
+<p>Expect a list on a wide surface and a wrapping picker on the phone. The packaged app uses the shared local store. A change to seed data only affects a new document. See <a href="connectors.html">connectors</a> to control storage and <a href="build.html">build targets</a> for web and Android.</p>
+<h2 id="choose-the-next-example">Choose the next example</h2>
+<p>For a text field whose edits invalidate an approval, follow <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/projects/letterpress/mod.rs">Letterpress</a>. For a derived series, see <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/projects/gridshift/mod.rs">Gridshift</a>. For a time-based edit with transient playback, start with <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/projects/pulse/mod.rs">Pulse</a>.</p>
+
+<footer><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/docs/first-app.md">Page source</a>
+<a href="gallery.html">Five guided demos →</a></footer></main>
+<aside><b>On this page</b><a href="#run-lights">Run Lights</a><a href="#add-a-lamp">Add a lamp</a><a href="#change-an-interaction">Change an interaction</a><a href="#package-the-declaration">Package the declaration</a><a href="#choose-the-next-example">Choose the next example</a></aside>
+</div></html>

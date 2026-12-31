@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · Omni GPUI</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<a href="#main" class="skip">Skip to content</a>
+<header><div><a class="brand" href="./"><img src="mark.svg" alt="" width="30" height="30">Omni GPUI</a>
+<a href="gallery/">Gallery ↗</a><a href="https://github.com/RhizoNymph/Omni-GPUI">GitHub ↗</a></div></header>
+<div class="page">
+<nav aria-label="Documentation"><b>Start</b><a href="index.html" aria-current="page">Overview</a><a href="first-app.html">Your first app</a><a href="gallery.html">Five guided demos</a><b>Authoring</b><a href="reference.html">Tasks and layouts</a><a href="connectors.html">Data and persistence</a><b>Development</b><a href="build.html">Build and run</a><a href="verification.html">Verification</a><a href="publishing.html">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav>
+<details><summary>Documentation · Overview</summary><nav><b>Start</b><a href="index.html" aria-current="page">Overview</a><a href="first-app.html">Your first app</a><a href="gallery.html">Five guided demos</a><b>Authoring</b><a href="reference.html">Tasks and layouts</a><a href="connectors.html">Data and persistence</a><b>Development</b><a href="build.html">Build and run</a><a href="verification.html">Verification</a><a href="publishing.html">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav></details>
+<main id="main"><h1>Omni GPUI</h1>
+<p>Build a GPUI app around what people need to do. Describe the records, actions and relationships once. The same Rust declaration can become a desktop workspace, a browser app or a touch interface on Android.</p>
+<div class="actions"><a href="gallery/">Open live gallery ↗</a><a href="first-app.html">Build your first app →</a></div><h2 id="start-with-a-task">Start with a task</h2>
+<p>Open <a href="gallery/#parcel">Parcel in the gallery</a>. Select an order, switch to <strong>Narrow view</strong> and open <strong>Pack</strong>. Return to full width. The worklist and the detail now sit together, with the same record selected.</p>
+<p><a href="gallery/#parcel"><img src="screenshots/field-parcel.png" alt="Parcel showing the order list and the details of one shipment" loading="lazy" /></a></p>
+<p>The author declared a lookup with a destination and actions that operate on one order. The planner found that relationship and used the available width to choose between two routes and a split view.</p>
+<h2 id="choose-a-path">Choose a path</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>I want to…</th>
+<th>Start here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Try the range of interfaces</td>
+<td><a href="gallery.html#what-the-compiler-chose">Five guided demos</a></td>
+</tr>
+<tr>
+<td>Make a small working app</td>
+<td><a href="first-app.html">Build Lights</a></td>
+</tr>
+<tr>
+<td>Understand a layout decision</td>
+<td><a href="reference.html#reading-a-plan">Read a compiler plan</a></td>
+</tr>
+<tr>
+<td>Bring my own data</td>
+<td><a href="connectors.html">Connect a store</a></td>
+</tr>
+<tr>
+<td>Package an app</td>
+<td><a href="build.html">Desktop, WebAssembly and Android</a></td>
+</tr>
+<tr>
+<td>Reproduce the checks</td>
+<td><a href="verification.html">Testing and proof boundaries</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-ships-today">What ships today</h2>
+<p>Omni GPUI is an experimental Rust workspace. The planner validates declarations and provides rules to the shared GPUI renderer. It chooses from a finite set of layouts, and the regular group view handles unfamiliar combinations. You can compare them with <strong>Classic</strong> and <strong>Adaptive</strong>.</p>
+<p>The examples use fictional data. Relay simulates agents locally. Pulse is a four-voice step sequencer. The desktop host has been exercised on Linux, the web host in Chromium and the Android host on an x86_64 emulator. The <a href="proposal.html">original proposal</a> records ideas beyond the current implementation.</p>
+
+<footer><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/docs/index.md">Page source</a>
+<a href="first-app.html">Your first app →</a></footer></main>
+<aside><b>On this page</b><a href="#start-with-a-task">Start with a task</a><a href="#choose-a-path">Choose a path</a><a href="#what-ships-today">What ships today</a></aside>
+</div></html>

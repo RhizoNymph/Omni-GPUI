@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five guided demos · Omni GPUI</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<a href="#main" class="skip">Skip to content</a>
+<header><div><a class="brand" href="./"><img src="mark.svg" alt="" width="30" height="30">Omni GPUI</a>
+<a href="gallery/">Gallery ↗</a><a href="https://github.com/RhizoNymph/Omni-GPUI">GitHub ↗</a></div></header>
+<div class="page">
+<nav aria-label="Documentation"><b>Start</b><a href="index.html">Overview</a><a href="first-app.html">Your first app</a><a href="gallery.html" aria-current="page">Five guided demos</a><b>Authoring</b><a href="reference.html">Tasks and layouts</a><a href="connectors.html">Data and persistence</a><b>Development</b><a href="build.html">Build and run</a><a href="verification.html">Verification</a><a href="publishing.html">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav>
+<details><summary>Documentation · Five guided demos</summary><nav><b>Start</b><a href="index.html">Overview</a><a href="first-app.html">Your first app</a><a href="gallery.html" aria-current="page">Five guided demos</a><b>Authoring</b><a href="reference.html">Tasks and layouts</a><a href="connectors.html">Data and persistence</a><b>Development</b><a href="build.html">Build and run</a><a href="verification.html">Verification</a><a href="publishing.html">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav></details>
+<main id="main"><h1>Five field tests for Omni GPUI</h1>
+<p>Open the <a href="gallery/">live gallery</a> to try the five compiled WebAssembly apps. Each tab loads a real GPUI application. The HTML launcher supplies the task prompts and changes the available space. All controls inside the frame come from the shared renderer. Each app has an independent local sample document. Nothing is submitted to an external service.</p>
+<p>Start with <a href="gallery/#relay">Relay</a> for project-scoped approvals or <a href="gallery/#pulse">Pulse</a> for time-based editing. Select <strong>Classic</strong> to compare the same document with the original group layout and <strong>Adaptive</strong> to return. <strong>Pair views</strong> adds a second touch presentation on wide displays. On wide screens, <strong>Narrow view</strong> changes the frame width while keeping the editor alive. <strong>Touch</strong> changes the input mode independently. Use <strong>Done</strong> before switching apps. Switching apps reloads the frame, dropping undo history and any unfinished edit. <strong>Reset sample</strong> in the wide toolbar clears only the selected example's browser document after confirmation.</p>
+<h2 id="run-the-gallery-locally">Run the gallery locally</h2>
+<p>With local web builds in place, run this from the project root and open <a href="http://127.0.0.1:8765/">localhost</a>.</p>
+<pre><code class="language-sh">python3 scripts/showcase.py
+</code></pre>
+<p>For a fresh checkout, set up <a href="build.html">the build tools</a> and run the following commands first.</p>
+<pre><code class="language-sh">for app in gridshift parcel letterpress relay pulse; do
+  cargo xtask dist --app &quot;$app&quot; --targets web
+done
+</code></pre>
+<p>Replace <code>web</code> with <code>all</code> for Linux, web and ARM64 Android builds. Launch the desktop executable at <code>dist/&lt;app&gt;/desktop/omni-gpui</code>. The debug APKs are in <code>dist/&lt;app&gt;/android/</code>. Each package has its own storage. The examples use generated or fictional local data.</p>
+<h2 id="what-the-compiler-chose">What the compiler chose</h2>
+<p>The <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/crates/omni/src/composition.rs">planner</a> looks for relationships among tasks and groups. It uses the same rules for any application key. The original Gridshift, Parcel and Letterpress declarations are unchanged. To inspect a choice, run <code>cargo xtask plan --app parcel</code> or read <code>dist/parcel/plan.txt</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Declared relationship</th>
+<th>Wide workspace</th>
+<th>Narrow workspace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trend with measurements and separate adjustments</td>
+<td>Signal plot with a control column and site previews</td>
+<td>One plot above the controls</td>
+</tr>
+<tr>
+<td>Lookup leading to one actionable detail tab</td>
+<td>Queue stays alongside the selected record</td>
+<td>Navigate between queue and detail</td>
+</tr>
+<tr>
+<td>Source text alongside a measured draft</td>
+<td>Source and typeset proof, notes stay visible during edits</td>
+<td>Stacked reading and focused editing</td>
+</tr>
+<tr>
+<td>History, draft and commands</td>
+<td>Conversation and decisions beside project context</td>
+<td>Context, conversation and review in one scroll</td>
+</tr>
+<tr>
+<td>Editable step sequence linked to tempo</td>
+<td>Mixer and timing grid</td>
+<td>Page through the same bar in smaller groups</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-gridshift--continuous-feedback">1. Gridshift · Continuous feedback</h2>
+<p><a href="gallery/#gridshift">Open Gridshift</a> · <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/projects/gridshift/mod.rs">Source</a> · <a href="screenshots/field-fleet.png">Fleet screenshot</a> · <a href="screenshots/gridshift-android.png">Android</a></p>
+<p>Move a four-hour production batch so Quarry can stay below a 60 kW import limit. Start offset moves the batch relative to 17:00. The battery shifts load from evening to midday. The curve has 24 hourly samples. Negative values mean export.</p>
+<ul>
+<li>Drag the offset while watching the main curve, peak import and headroom. The site previews scale independently. Release once. Check the undo count.</li>
+<li>Try a negative seven-hour offset for a 47 kW peak. Accept the plan, open Fleet and compare signed headroom across sites. Pick a different site directly from a comparison row.</li>
+<li>On touch, swipe across the field name, then swipe vertically from the same position.</li>
+</ul>
+<p><strong>Design question</strong> Can you find the peak and tell how much headroom is left? The curve auto-scales. Its zero line and numeric range matter when comparing edits. This is a deliberately simple energy model with no hardware connection.</p>
+<p><img src="screenshots/field-gridshift.png" alt="Gridshift with controls beside the import curve" loading="lazy" /></p>
+<h2 id="2-parcel--identity-under-reordering">2. Parcel · Identity under reordering</h2>
+<p><a href="gallery/#parcel">Open Parcel</a> · <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/projects/parcel/mod.rs">Source</a> · <a href="screenshots/field-reordered.png">After sorting and sealing</a> · <a href="screenshots/parcel-android.png">Android</a></p>
+<p>Find order <strong>P-512</strong> among 512 generated orders. Sort <strong>Left</strong> twice for descending numeric order. The order should appear first with 96 items outstanding.</p>
+<ul>
+<li>Open the order, pack the remainder and seal it. Watch the queue on a wide screen, or return to Queue on a phone. The same order is now on page 43 and still selected.</li>
+<li>Change Packed to 95 by clicking its value, or subtract one item in touch mode. The seal breaks. Undo restores it.</li>
+<li>Try entering more than the requested quantity on a smaller order. The invalid change must leave the order untouched.</li>
+</ul>
+<p><strong>Design question</strong> Is it easier to track one order through a sort using aligned columns or compact summaries? Both are generated by <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/src/ui/lookup.rs">Lookup</a>. It renders 12 rows at a time and sorts all records in memory. Saves still serialize the entire document. Remote paging and full-text search would need more work.</p>
+<p><img src="screenshots/field-parcel.png" alt="Parcel with a shared queue and detail workspace" loading="lazy" /></p>
+<h2 id="3-letterpress--editing-and-approval">3. Letterpress · Editing and approval</h2>
+<p><a href="gallery/#letterpress">Open Letterpress</a> · <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/projects/letterpress/mod.rs">Source</a> · <a href="screenshots/field-queue.png">Proof queue</a> · <a href="screenshots/letterpress-android.png">Android</a></p>
+<p>Edit five museum labels with different problems. Café starts 13 characters over budget. Ferry has no credit. Type contains a combining accent. Mail has no caption.</p>
+<ul>
+<li>Shorten the Café caption to at most 96 characters. Toggle <strong>Narrow view</strong> while typing. The editor shows a live count of extended grapheme clusters.</li>
+<li>Finish and approve. Verify the status in Proofs. Return to the label, change the credit and see approval clear. Undo should restore approval along with the old credit.</li>
+<li>Compare reading the source notes with editing the caption. Opening a proof row returns to that object.</li>
+</ul>
+<p><strong>Design question</strong> Does keeping the archive beside the editor help? Below 720 logical units the draft gets the full surface. Try crossing that boundary mid-sentence.</p>
+<p><img src="screenshots/field-letterpress.png" alt="Letterpress with source notes and proof" loading="lazy" /></p>
+<h2 id="4-relay--project-and-provider-boundaries">4. Relay · Project and provider boundaries</h2>
+<p><a href="gallery/#relay">Open Relay</a> · <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/projects/relay/mod.rs">Source</a> · <a href="screenshots/field-backlog.png">Backlog</a> · <a href="screenshots/relay-android.png">Android</a></p>
+<p>Run the starter request in Trailhead with Atlas. Switch to Scout before deciding. Open Typecase and run its request with Beacon. Return to Trailhead, add the proposal and check <strong>Backlog</strong>. The task should credit Atlas, while Typecase still has its own pending decision. Undo the approval and dismiss it instead.</p>
+<p>The three providers are deterministic local simulations for planning, regression testing and design alternatives. Editing a brief or request changes that project alone. No model calls, credentials, shell execution or external writes are involved. The backlog, conversation and drafts are saved locally in plaintext. Use sample data.</p>
+<p><strong>Design question</strong> Can you tell which project and author own a pending action after switching context? A live connector would also need run IDs, cancellation and a way to handle late events independently of the selected project.</p>
+<p><img src="screenshots/field-proposal.png" alt="Relay with a pending decision" loading="lazy" /></p>
+<h2 id="5-pulse--editing-during-playback">5. Pulse · Editing during playback</h2>
+<p><a href="gallery/#pulse">Open Pulse</a> · <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/projects/pulse/mod.rs">Source</a> · <a href="screenshots/field-steps.png">Narrow steps</a> · <a href="screenshots/pulse-android.png">Android</a></p>
+<p>Play Sketch. Add a bass hit, solo it with <strong>S</strong>, adjust its level and turn solo off. Change tempo, undo a step edit and switch to Blank. Each loop keeps its own data. Switching loops stops playback. <strong>Clear</strong> removes all hits in the selected bar and can be undone. Playback position and the page you are viewing stay out of the document.</p>
+<p>Pulse is a one-bar, four-voice step sequencer. Each cell is an on/off trigger at a fixed pitch. It has no microphone recording, arrangement timeline or plug-ins. The synth renders one bar of mono audio at 24 kHz. <strong>Export WAV</strong> downloads a 16-bit file in the browser, writes to <code>OMNI_EXPORT_DIR</code> or the temporary directory on Linux, and uses app-specific files on Android. Linux playback needs <code>aplay</code>. Live edits restart the rendered buffer at the current phase, so output latency or a brief discontinuity is possible.</p>
+<p><strong>Design question</strong> On a narrow screen, do you want to stay on the steps you are editing while the playhead moves to a different section? Switch <strong>Touch</strong> on and off at 390 logical units to compare four and eight visible steps.</p>
+<p><img src="screenshots/field-playing.png" alt="Pulse playing a loop" loading="lazy" /></p>
+<h2 id="reproduce-the-checks">Reproduce the checks</h2>
+<pre><code class="language-sh">scripts/check.sh
+cargo test --locked --test projects
+# With the gallery running and Playwright available
+node tests/projects.cjs
+# With Linux binaries built and Xvfb available
+for app in gridshift parcel letterpress relay pulse; do
+  OMNI_TEST_APP=&quot;$app&quot; python3 tests/desktop.py
+done
+</code></pre>
+<p><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/tests/projects.rs">Domain tests</a> enumerate all 616 site, start-time and battery combinations, process all 512 orders, verify Unicode boundaries and check invalid lookup declarations. They also test renamed declarations, provider ownership, undo, mixer behavior and PCM output. <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/tests/projects.cjs">Browser tests</a> drive the compiled canvases and assert actual saved values after edits, undo, sorting, resizing and navigation. They check playback phase and the downloaded WAV as well.</p>
+<p>For Android, follow the <a href="verification.html#end-to-end-checks">disposable emulator setup</a>. The following test clears only the five example packages on OmniTest. It checks persisted state through the emulator after activating controls by their accessibility labels.</p>
+<pre><code class="language-sh">for app in gridshift parcel letterpress relay pulse; do
+  ABI=x86_64 cargo xtask dist --app &quot;$app&quot; --targets android
+done
+python3 -B tests/projects_android.py
+</code></pre>
+<p>Interactive checks used X11 on Linux, Chromium WebGL and the x86_64 Android API 36 emulator. ARM64 APKs were built and signature checked. Physical phones and release builds were not tested.</p>
+
+<footer><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/docs/gallery.md">Page source</a>
+<a href="reference.html">Tasks and layouts →</a></footer></main>
+<aside><b>On this page</b><a href="#run-the-gallery-locally">Run the gallery locally</a><a href="#what-the-compiler-chose">What the compiler chose</a><a href="#1-gridshift--continuous-feedback">1. Gridshift · Continuous feedback</a><a href="#2-parcel--identity-under-reordering">2. Parcel · Identity under reordering</a><a href="#3-letterpress--editing-and-approval">3. Letterpress · Editing and approval</a><a href="#4-relay--project-and-provider-boundaries">4. Relay · Project and provider boundaries</a><a href="#5-pulse--editing-during-playback">5. Pulse · Editing during playback</a><a href="#reproduce-the-checks">Reproduce the checks</a></aside>
+</div></html>

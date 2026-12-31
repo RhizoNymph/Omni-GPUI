@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data and persistence · Omni GPUI</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<a href="#main" class="skip">Skip to content</a>
+<header><div><a class="brand" href="./"><img src="mark.svg" alt="" width="30" height="30">Omni GPUI</a>
+<a href="gallery/">Gallery ↗</a><a href="https://github.com/RhizoNymph/Omni-GPUI">GitHub ↗</a></div></header>
+<div class="page">
+<nav aria-label="Documentation"><b>Start</b><a href="index.html">Overview</a><a href="first-app.html">Your first app</a><a href="gallery.html">Five guided demos</a><b>Authoring</b><a href="reference.html">Tasks and layouts</a><a href="connectors.html" aria-current="page">Data and persistence</a><b>Development</b><a href="build.html">Build and run</a><a href="verification.html">Verification</a><a href="publishing.html">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav>
+<details><summary>Documentation · Data and persistence</summary><nav><b>Start</b><a href="index.html">Overview</a><a href="first-app.html">Your first app</a><a href="gallery.html">Five guided demos</a><b>Authoring</b><a href="reference.html">Tasks and layouts</a><a href="connectors.html" aria-current="page">Data and persistence</a><b>Development</b><a href="build.html">Build and run</a><a href="verification.html">Verification</a><a href="publishing.html">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav></details>
+<main id="main"><h1>Connect data and save edits</h1>
+<p>Use <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/crates/omni/src/session.rs">Connector</a> to load an optional typed document and store a revision-checked snapshot. Pass a boxed implementation to <code>omni_gpui::mount</code> in your GPUI app, or replace the default local connector in <code>Host::build</code>. The included implementations are in-memory and <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/src/store.rs">local</a>. Storage is plaintext JSON in <code>$OMNI_DATA</code> or the XDG data directory under <code>omni-gpui</code>, Android private files, or browser localStorage under <code>omni.&lt;key&gt;</code>.</p>
+<h2 id="edits-and-delivery">Edits and delivery</h2>
+<p>A session owns selection, edits, undo and delivery. Preview values stay out of the saved document. Commit publishes one validated change. A cancelled drag or unchanged value produces no history. Use Escape to cancel, Shift for fine pointer adjustment, the number for exact input and Ctrl/Cmd+Z for committed undo. Drafts enter the document on Done. The status bar distinguishes pending, failed and conflicting saves. Retry is available after failure. A conflict stops writes and retains the local change in memory. Copy any unsaved work before reopening. Invalid or incompatible files are preserved.</p>
+<p>The supplied hosts flush synchronously on commit. For an asynchronous adapter, drive <code>next_write</code> and <code>acknowledge</code> on the owning session with the original ticket. Only one write can be outstanding. A later edit stays dirty when an earlier revision succeeds. Native writers use a file lock and replacement by rename. Browser revision checks cannot make localStorage atomic across tabs. Network sync, schema migration, merging, encryption and recovery of uncommitted edits after process death are outside this implementation.</p>
+<h2 id="implement-a-connector">Implement a connector</h2>
+<p>Start with the <a href="first-app.html">Lights example</a>. To keep changes between desktop sessions, replace the connector argument in <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/examples/lights/main.rs">main.rs</a> with this one.</p>
+<pre><code class="language-rust">Box::new(omni_gpui::store::Local::new(&quot;target/lights-data&quot;.into(), &quot;lights&quot;))
+</code></pre>
+<p>Run from the workspace root. Change Desk to 80%, quit and reopen. Inspect <code>target/lights-data/lights.json</code>. Use a different directory to test first launch again without overwriting a document.</p>
+<p>For another backend, implement the two methods in <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/crates/omni/src/session.rs">Connector</a>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>load()</code></td>
+<td>Return <code>Ok(None)</code> only when no document exists. Surface any read or decoding error.</td>
+</tr>
+<tr>
+<td><code>store(write)</code></td>
+<td>Compare app, version and expected revision before replacing the snapshot. Report <code>Saved</code> after writing, <code>Conflict</code> for a stale base, or <code>Failed</code> for a retryable failure.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="choose-the-owner-of-each-change">Choose the owner of each change</h2>
+<ul>
+<li>A domain command validates and updates one record. Parcel seals an order only after all items are packed.</li>
+<li>A view owns temporary details such as scrolling or the currently visible group of steps.</li>
+<li>A host starts audio, downloads a WAV or performs another external effect. Undo only reverses document edits.</li>
+<li>A live agent integration would need a separate service for requests, cancellation and credentials. Bind responses to the originating project and request, even if the user switches projects. Relay simulates that interaction.</li>
+</ul>
+<p>Keep private data out of the public gallery. Browser storage is shared by pages on the same origin. The sample documents use distinct keys, without encryption.</p>
+
+<footer><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/docs/connectors.md">Page source</a>
+<a href="build.html">Build and run →</a></footer></main>
+<aside><b>On this page</b><a href="#edits-and-delivery">Edits and delivery</a><a href="#implement-a-connector">Implement a connector</a><a href="#choose-the-owner-of-each-change">Choose the owner of each change</a></aside>
+</div></html>

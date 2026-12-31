@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification · Omni GPUI</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<a href="#main" class="skip">Skip to content</a>
+<header><div><a class="brand" href="./"><img src="mark.svg" alt="" width="30" height="30">Omni GPUI</a>
+<a href="gallery/">Gallery ↗</a><a href="https://github.com/RhizoNymph/Omni-GPUI">GitHub ↗</a></div></header>
+<div class="page">
+<nav aria-label="Documentation"><b>Start</b><a href="index.html">Overview</a><a href="first-app.html">Your first app</a><a href="gallery.html">Five guided demos</a><b>Authoring</b><a href="reference.html">Tasks and layouts</a><a href="connectors.html">Data and persistence</a><b>Development</b><a href="build.html">Build and run</a><a href="verification.html" aria-current="page">Verification</a><a href="publishing.html">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav>
+<details><summary>Documentation · Verification</summary><nav><b>Start</b><a href="index.html">Overview</a><a href="first-app.html">Your first app</a><a href="gallery.html">Five guided demos</a><b>Authoring</b><a href="reference.html">Tasks and layouts</a><a href="connectors.html">Data and persistence</a><b>Development</b><a href="build.html">Build and run</a><a href="verification.html" aria-current="page">Verification</a><a href="publishing.html">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav></details>
+<main id="main"><h1>Verification guide</h1>
+<p>Use <code>scripts/check.sh</code> for the normal development loop. It requires a native Rust build environment, rustfmt, Clippy and Z3 on PATH. The verified solver version is 4.13.3. No GUI, network service or emulator is needed for the tests once dependencies are cached.</p>
+<pre><code class="language-sh">cargo test --locked -p omni
+OMNI_SEED=42 cargo test --locked -p omni --test contracts replayable_simulation
+PROPTEST_CASES=2048 cargo test --locked -p omni --test contracts
+cargo test --locked --lib -p omni-gpui
+scripts/prove.sh
+scripts/check.sh
+</code></pre>
+<p>The default check includes all seven application plans and the <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/tests/projects.rs">field example tests for composition, project scope, pattern edits and audio</a>. For the additional Linux, browser and emulator scenarios, see the <a href="gallery.html#reproduce-the-checks">field guide</a>.</p>
+<h2 id="what-each-layer-establishes">What each layer establishes</h2>
+<ul>
+<li><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/crates/omni/tests/contracts.rs">Property tests</a> generate integer ranges and values, logical dimensions, text scales, independent keyboard and touch modes, and sequences of preview values. They check bounded and monotone snapping, idempotence, layout rules and equality of the saved document and undo count after direct entry versus a committed gesture. Proptest shrinks failures. Preserve the reported failing case in a regression test.</li>
+<li><strong>Deterministic simulation testing (DST)</strong> runs the real session with a virtual clock and transport against an independent model of records, history, previews, revisions and disk contents. Each of 128 seeds runs 600 ticks twice, for 153,600 tick executions. A tick can edit, interrupt a surface, switch record, undo, retry or inject a stale completion. The scheduler delays a write by 1–12 ticks and can fail it. Assertions run during the trace and the two final documents must agree. <code>OMNI_SEED</code> selects one schedule. This is a simulation of the application state machine, not a scheduler for OS threads or the GPUI renderer.</li>
+<li><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/crates/omni/src/delivery.rs">Bounded exploration</a> walks the production delivery graph through three edits and three attempts. It includes retries, conflicts and all previously issued tickets with every receipt type. It deduplicates reachable states. A stale completion must leave the state unchanged.</li>
+<li><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/tests/application.rs">Application tests</a> exercise rejected commands, read-only fields, stale drafts, preview isolation, two writers, corrupted data and round trips through the native connector. GPUI tests in <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/src/ui.rs">ui.rs</a> and <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/src/editor.rs">editor.rs</a> cover paired edits, touch direction, cancellation, navigation across resize, Unicode boundaries, composition and guarded actions. The three tests in <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/examples/resolve.rs">examples/resolve.rs</a> exercise the original planning experiment separately.</li>
+<li><strong>SMT proofs</strong> use Z3 to find counterexamples. <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/proofs/delivery.smt2">delivery.smt2</a> checks the base case for every valid saved revision and the inductive step for arbitrary modeled events. Durable revision never exceeds current revision or decreases, saved status agrees with equality, only a matching success advances durability, stale receipts are inert and conflicts remain blocked. <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/proofs/scale.smt2">scale.smt2</a> checks the integer rounding formula for valid i32 endpoints, aligned steps and pre-clamped offsets. Results stay in range and on the grid, preserve order and are idempotent. The driver requires exactly three <code>unsat</code> results and fails on errors, timeout or unknown.</li>
+<li><strong>Boundary of the proofs.</strong> These are manually maintained mathematical models. The delivery proof assumes a single session and correctly routed receipts. The snap proof excludes float-to-integer pointer conversion. Neither proves Rust/model equivalence, storage correctness, eventual delivery, accessibility or rendering. Change the models, implementation tests and simulation together when altering those contracts.</li>
+</ul>
+<h2 id="end-to-end-checks">End-to-end checks</h2>
+<p>Run <code>scripts/check.sh --hosts</code> from the project root. This includes the checks above and builds Studio and Replies for desktop, web, ARM64 Android and x86_64 Android. The test APKs are debug signed. <strong>This command clears the two sample apps' data on the named disposable emulator.</strong> The Android script rejects physical devices and other AVD names. It leaves normal desktop data and browser profiles alone.</p>
+<p>In addition to the <a href="build.html">build requirements</a>, install Python 3, Xvfb, libX11, libXtst, FFmpeg with x11grab, a software graphics driver, Node.js and Playwright with Chromium. The tested Playwright version is 1.62.1. Use a local Node install or set <code>NODE_PATH</code>. Set <code>CHROMIUM</code> only to override Playwright's executable. Put adb and the Android emulator on PATH.</p>
+<p>Use a disposable Pixel 5 AVD named <code>OmniTest</code>, API 36 x86_64 Google APIs system image, 1080×2340 at 440 dpi, default keyboard and portrait orientation. Create that profile through Android Studio or avdmanager. Start the emulator in a separate terminal and wait until boot completes.</p>
+<pre><code class="language-sh">emulator -avd OmniTest -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -cores 3 -memory 3072 -port 5582 -no-metrics
+</code></pre>
+<p>The default test serial is <code>emulator-5582</code>. Override it with <code>OMNI_EMULATOR</code>. To repeat one host after building its artifacts, use the following commands.</p>
+<pre><code class="language-sh">python3 tests/desktop.py
+OMNI_TEST_APP=inbox python3 tests/desktop.py
+node tests/web.cjs
+python3 tests/android.py
+OMNI_TEST_APP=inbox python3 tests/android.py
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Exercised host</th>
+<th>Observed checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux x86_64, X11 on Xvfb</td>
+<td>XTest pointer and keyboard events. Studio step and paired undo checked against the file. Replies text and Mark ready.</td>
+</tr>
+<tr>
+<td>Chromium, WebGL on SwiftShader</td>
+<td>Compiled Wasm for both apps. Drag with zero preview writes, paired undo, exact entry, reload, compact touch controls, draft across resize and Mark ready.</td>
+</tr>
+<tr>
+<td>Android API 36, x86_64 emulator</td>
+<td>Step, visible keyboard, exact value, undo, horizontal drag, vertical scrolling, background and resume, accessibility labels, text draft and Mark ready. Values checked in app-private storage.</td>
+</tr>
+<tr>
+<td>Android ARM64</td>
+<td>Both packages built, aligned and signature verified. No physical-device run.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The host scripts save screenshots and Android accessibility trees under <code>target/</code>. They drive fixed reference sizes. Review coordinates after a layout change. They do not establish browser compatibility beyond Chromium, full screen-reader support, behavior on other Android keyboards, macOS or Windows support, or production release readiness.</p>
+
+<footer><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/docs/verification.md">Page source</a>
+<a href="publishing.html">Publish the site →</a></footer></main>
+<aside><b>On this page</b><a href="#what-each-layer-establishes">What each layer establishes</a><a href="#end-to-end-checks">End-to-end checks</a></aside>
+</div></html>

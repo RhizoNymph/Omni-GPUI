@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build and run · Omni GPUI</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<a href="#main" class="skip">Skip to content</a>
+<header><div><a class="brand" href="./"><img src="mark.svg" alt="" width="30" height="30">Omni GPUI</a>
+<a href="gallery/">Gallery ↗</a><a href="https://github.com/RhizoNymph/Omni-GPUI">GitHub ↗</a></div></header>
+<div class="page">
+<nav aria-label="Documentation"><b>Start</b><a href="index.html">Overview</a><a href="first-app.html">Your first app</a><a href="gallery.html">Five guided demos</a><b>Authoring</b><a href="reference.html">Tasks and layouts</a><a href="connectors.html">Data and persistence</a><b>Development</b><a href="build.html" aria-current="page">Build and run</a><a href="verification.html">Verification</a><a href="publishing.html">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav>
+<details><summary>Documentation · Build and run</summary><nav><b>Start</b><a href="index.html">Overview</a><a href="first-app.html">Your first app</a><a href="gallery.html">Five guided demos</a><b>Authoring</b><a href="reference.html">Tasks and layouts</a><a href="connectors.html">Data and persistence</a><b>Development</b><a href="build.html" aria-current="page">Build and run</a><a href="verification.html">Verification</a><a href="publishing.html">Publish the site</a><b>Archive</b><a href="proposal.html">Original proposal</a></nav></details>
+<main id="main"><h1>Build and run</h1>
+<p>Use <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/Cargo.lock">Cargo.lock</a>. This workspace was exercised on Linux x86_64 with Rust nightly-2026-10-02, GPUI 0.3.0 and the pinned gpui-mobile revision in <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/Cargo.toml">Cargo.toml</a>. A clean checkout needs the tools below.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Tools</th>
+<th>Output under <code>dist/&lt;app&gt;/</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>desktop</td>
+<td>Rust, GPUI Linux build dependencies for X11/Wayland, fonts and graphics. Pulse playback also uses <code>aplay</code> from alsa-utils</td>
+<td><code>desktop/omni-gpui</code> for the build host</td>
+</tr>
+<tr>
+<td>web</td>
+<td><code>rustup target add wasm32-unknown-unknown</code> and <code>cargo install wasm-bindgen-cli --version 0.2.130 --locked</code></td>
+<td><code>web/</code> with HTML, JS, precompiled Wasm and license</td>
+</tr>
+<tr>
+<td>android</td>
+<td>JDK 17, Python 3, zip, SDK platform 35, build-tools 36.0.0, NDK 30, cargo-ndk 4.1.2, <code>rustup target add aarch64-linux-android</code></td>
+<td><code>android/omni-arm64-v8a-debug.apk</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Set <code>JAVA_HOME</code> and <code>ANDROID_HOME</code> for Android. The default SDK location is <code>~/Android/Sdk</code>. The APK includes the matching Java IME and accessibility bridge. For an x86_64 emulator add <code>x86_64-linux-android</code> and run <code>ABI=x86_64 cargo xtask dist --app studio --targets android</code>. Android uses a local debug key under <code>target/</code>. The optional <code>--release</code> flag optimizes builds but keeps the APK debuggable and locally signed. These are development builds. Browser builds use GPUI WebGL. Serve the complete web directory over HTTP.</p>
+<h2 id="linux-desktop">Linux desktop</h2>
+<p>Use rustup to install the tested toolchain for this checkout. The planner runs without a display.</p>
+<pre><code class="language-sh">git clone https://github.com/RhizoNymph/Omni-GPUI.git
+cd Omni-GPUI
+rustup toolchain install nightly-2026-10-02
+rustup override set nightly-2026-10-02
+cargo xtask plan --app parcel
+</code></pre>
+<p>For the visual host, install a C/C++ toolchain, CMake, pkg-config, Clang with libclang, and development libraries for windowing and fonts. On Ubuntu, start with the following packages. Other distributions may package the libraries differently.</p>
+<pre><code class="language-sh">sudo apt install build-essential cmake pkg-config clang libclang-dev libssl-dev \
+  libfontconfig1-dev libfreetype-dev libxkbcommon-dev libxkbcommon-x11-dev \
+  libwayland-dev libx11-dev libxcb1-dev libxcb-xkb-dev libxrandr-dev \
+  libxi-dev libxcursor-dev libvulkan1 mesa-vulkan-drivers alsa-utils
+cargo run --locked --example lights
+cargo xtask dist --app parcel --targets desktop
+dist/parcel/desktop/omni-gpui
+</code></pre>
+<p>Run <code>cargo run --locked</code> for Studio or <code>cargo run --locked -- --inbox</code> for Replies. Desktop accepts <code>--touch</code> for touch controls and <code>--single</code> to start without a second pane. Studio and Replies open paired on wide screens.</p>
+<h2 id="webassembly">WebAssembly</h2>
+<pre><code class="language-sh">rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+cargo xtask dist --app relay --targets web --release
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/relay/web
+</code></pre>
+<p>Open <a href="http://127.0.0.1:8080/">the local server</a>. Enable WebGL and local storage. If the canvas stays blank, check that the server returns the module as <code>application/wasm</code> and the JS and Wasm files come from the same build. A standalone web build opens its configured app. The hash <code>#inbox</code> on initial load selects Replies. The <a href="publishing.html">hosted gallery</a> selects by route.</p>
+<h2 id="android">Android</h2>
+<p>Install the SDK and tools listed above. Add platform-tools to PATH. Select a device with <code>ANDROID_SERIAL</code> if several are connected.</p>
+<pre><code class="language-sh">rustup target add aarch64-linux-android
+cargo install cargo-ndk --version 4.1.2 --locked
+cargo xtask dist --app pulse --targets android
+adb install -r dist/pulse/android/omni-arm64-v8a-debug.apk
+</code></pre>
+<p>See <a href="verification.html">verification</a> for emulator setup and test data handling.</p>
+<h2 id="package-several-targets">Package several targets</h2>
+<pre><code class="language-sh">cargo xtask dist --app letterpress --targets desktop,web
+cargo xtask dist --app gridshift --targets all --release
+</code></pre>
+<p>Each package includes the shared registry and starts with the selected app. Keep credentials out of declarations. The build emits <code>plan.txt</code> alongside the requested host directories.</p>
+
+<footer><a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/docs/build.md">Page source</a>
+<a href="verification.html">Verification →</a></footer></main>
+<aside><b>On this page</b><a href="#linux-desktop">Linux desktop</a><a href="#webassembly">WebAssembly</a><a href="#android">Android</a><a href="#package-several-targets">Package several targets</a></aside>
+</div></html>

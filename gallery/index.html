@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Omni · Field tests</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#101216;color:#edf1fa;font:14px/1.5 system-ui,sans-serif}
+header,aside,nav,.tools{display:flex;align-items:center;gap:10px}
+header{padding:12px 20px;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #303742}
+strong{letter-spacing:.08em;font-weight:650;font-size:12px;margin-right:12px;color:#8de6cc}
+a,button{font:inherit;text-decoration:none;color:#c2cbd9;padding:7px 12px;border-radius:7px;background:none;border:1px solid transparent;cursor:pointer}
+button{border-color:#39414f}
+a:hover,button:hover{color:white;background:#252b35}
+[aria-current=page],[aria-pressed=true]{background:#243146;color:#b9d5ff;border-color:#394e70}
+aside{padding:12px 22px;gap:14px;flex-wrap:wrap;color:#c4cedd}
+#hint{flex:1;min-width:220px}b{color:white}
+aside a{color:#9bbfff;padding:0}
+main{flex:1;min-height:0;display:flex;justify-content:center;padding:0 20px 18px;background:radial-gradient(#272d37 1px,transparent 1px) center/15px 15px}
+iframe{border:1px solid #374150;border-radius:10px;width:100%;height:100%;background:#15181e}
+iframe.narrow{width:392px;max-width:100%}
+@media(max-width:880px){header{padding:7px 8px}strong,.tools{display:none}nav{flex-wrap:wrap;gap:1px;justify-content:space-between;width:100%}nav a{padding:6px 4px}aside{padding:8px 12px;gap:6px;font-size:13px}main{padding:0}iframe{border:0;border-radius:0}}
+</style>
+<header>
+<nav><strong>OMNI / GALLERY</strong><a href="#gridshift">Gridshift</a><a href="#parcel">Parcel</a><a href="#letterpress">Letterpress</a><a href="#relay">Relay</a><a href="#pulse">Pulse</a></nav>
+<div class="tools"><button id="size" aria-pressed="false">Narrow view</button><button id="reset">Reset sample</button></div>
+</header>
+<aside><a href="../">← Docs</a><span id="hint"></span><a id="open" target="_blank" rel="noopener">Open app ↗</a></aside>
+<main><iframe id="stage" title="Example application" allow="clipboard-read; clipboard-write"></iframe></main>
+<script>
+const tasks={
+pulse:"Edit <b>16 steps</b>, play the loop, mute or solo a track, then export a WAV. Choose Narrow view to edit in smaller sections.",
+relay:"Run a request in <b>Trailhead</b>. Change project and provider, then return to approve your first task. Providers are local simulations.",
+gridshift:"Bring Quarry below <b>60 kW</b>. Drag Start offset left, accept the plan, then check Fleet. Choose Classic to compare layouts.",
+parcel:"Find <b>P-512</b>. Sort Left twice, open the order, pack and seal it. Watch the queue re-sort as you pack.",
+letterpress:"Shorten the <b>Café</b> caption to 96 characters or fewer. Approve it and check Proofs. Change the credit and see what happens."
+};
+const stage=document.querySelector("#stage");
+let key;
+function show(){
+  const name=location.hash.slice(1);
+  key=Object.hasOwn(tasks,name)?name:"gridshift";
+  document.querySelectorAll("nav a").forEach(link=>{
+    if(link.hash==="#"+key)link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  });
+  document.querySelector("#hint").innerHTML=tasks[key];
+  stage.title = key + " demo";
+  stage.src=document.querySelector("#open").href="./"+key+"/";
+}
+document.querySelector("#size").onclick=e=>{
+  const small=stage.classList.toggle("narrow");
+  e.currentTarget.setAttribute("aria-pressed",String(small));
+};
+document.querySelector("#reset").onclick=()=>{
+  if(confirm("Replace this example’s local edits with its original sample data?")){
+    localStorage.removeItem("omni."+key);
+    stage.src="./"+key+"/";
+  }
+};
+addEventListener("hashchange",show);
+show();
+</script>
+</html>
