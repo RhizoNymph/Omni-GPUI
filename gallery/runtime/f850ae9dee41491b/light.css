@@ -1,0 +1,30 @@
+html:has(.compact),body.compact{overflow:auto;height:auto;min-height:100%;color-scheme:dark}
+body.compact{height:100%;overflow-y:auto;overscroll-behavior-y:contain;touch-action:manipulation}
+.light{max-width:700px;margin:auto;padding:12px 12px max(28px,env(safe-area-inset-bottom));line-height:1.5}
+.light *{box-sizing:border-box;overflow-wrap:anywhere}
+.light>div:first-child{justify-content:space-between}
+.light strong{font-size:16px;color:#acd0ff}
+.light .message{color:#ffaeab}
+.light section,.light dialog{border:1px solid #303844;background:#1e232c;border-radius:12px;padding:12px;margin:12px auto}
+.light h2{margin:0 0 10px;color:#78e1c3;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.light .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0}
+.light .row>:first-child:is(strong,span){margin-right:auto}
+.light .label,.light .phase{color:#b7c3d4;font-size:13px}
+.light button,.light input,.light textarea{min-height:44px;min-width:42px;font:inherit;padding:7px 10px;color:inherit;background:#303948;border:1px solid #414d62;border-radius:7px}
+.light input{width:68px;text-align:center;padding:0;font-size:16px;background:#12161e}
+.light button{cursor:pointer;font-size:14px}
+.light button:active,.light button[aria-pressed=true]{background:#294969;color:#deecff;border-color:#91bbf9}
+.light button:disabled{opacity:.5}
+.light .list>button,.light .edit,.light .copy{white-space:pre-wrap;text-align:left;display:block;width:100%;padding:10px;margin:5px 0;background:#15181f}
+.light .list>button[aria-pressed=true]{background:#263750}
+.light .list>button span{display:block}
+.light dialog{color:#eff5ff;width:min(94vw,530px);margin:auto}
+.light dialog::backdrop{background:#070b12be}
+.light textarea{display:block;width:100%;height:35dvh;font-size:16px;margin:10px 0}
+.light .events{max-height:250px;overflow:auto}
+.light svg{display:block;width:100%;background:linear-gradient(#171d25,#12161e)}
+.light polyline{stroke:#72e0c2;fill:none;stroke-width:2}
+.light .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:18px}
+.light .steps [aria-pressed=true]{background:#77dec5;color:#15231f}
+.light .steps .now{outline:2px solid #ffc273}
+.light .sequence strong{color:#ffc273}

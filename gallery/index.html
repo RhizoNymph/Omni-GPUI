@@ -7,7 +7,7 @@
 <title>Omni · Field tests</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#101216;color:#edf1fa;font:14px/1.5 system-ui,sans-serif}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#101216;color:#edf1fa;font:14px/1.5 system-ui,sans-serif}
 header,aside,nav,.tools{display:flex;align-items:center;gap:10px}
 header{padding:12px 20px;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #303742}
 strong{letter-spacing:.08em;font-weight:650;font-size:12px;margin-right:12px;color:#8de6cc}
@@ -18,6 +18,8 @@ a:hover,button:hover{color:white;background:#252b35}
 aside{padding:12px 22px;gap:14px;flex-wrap:wrap;color:#c4cedd}
 #hint{flex:1;min-width:220px}b{color:white}
 aside a{color:#9bbfff;padding:0}
+#mode{color:#b6f1dc;border-color:#365b53;min-height:40px}
+@media(max-width:600px){aside #hint{order:1;flex-basis:100%;line-height:1.35}aside{justify-content:space-between}}
 main{flex:1;min-height:0;display:flex;justify-content:center;padding:0 20px 18px;background:radial-gradient(#272d37 1px,transparent 1px) center/15px 15px}
 iframe{border:1px solid #374150;border-radius:10px;width:100%;height:100%;background:#15181e}
 iframe.narrow{width:392px;max-width:100%}
@@ -27,28 +29,42 @@ iframe.narrow{width:392px;max-width:100%}
 <nav><strong>OMNI / GALLERY</strong><a href="#gridshift">Gridshift</a><a href="#parcel">Parcel</a><a href="#letterpress">Letterpress</a><a href="#relay">Relay</a><a href="#pulse">Pulse</a></nav>
 <div class="tools"><button id="size" aria-pressed="false">Narrow view</button><button id="reset">Reset sample</button></div>
 </header>
-<aside><a href="../">← Docs</a><span id="hint"></span><a id="open" target="_blank" rel="noopener">Open app ↗</a></aside>
+<aside><a href="../">← Docs</a><span id="hint"></span><button id="mode">Light mode</button><a id="open" target="_blank" rel="noopener">Open app ↗</a></aside>
 <main><iframe id="stage" title="Example application" allow="clipboard-read; clipboard-write"></iframe></main>
 <script>
 const tasks={
-pulse:"Edit <b>16 steps</b>, play the loop, mute or solo a track, then export a WAV. Choose Narrow view to edit in smaller sections.",
+pulse:"Edit <b>16 steps</b>, play the loop, mute or solo a track, then export a WAV. Use the numbered ranges on small screens.",
 relay:"Run a request in <b>Trailhead</b>. Change project and provider, then return to approve your first task. Providers are local simulations.",
 gridshift:"Bring Quarry below <b>60 kW</b>. Drag Start offset left, accept the plan, then check Fleet. Choose Classic to compare layouts.",
 parcel:"Find <b>P-512</b>. Sort Left twice, open the order, pack and seal it. Watch the queue re-sort as you pack.",
 letterpress:"Shorten the <b>Café</b> caption to 96 characters or fewer. Approve it and check Proofs. Change the credit and see what happens."
 };
 const stage=document.querySelector("#stage");
+const mode = document.querySelector("#mode");
+const open = document.querySelector("#open");
+let useLight = !mode.hidden && (new URL(location.href).searchParams.get("mode")==="light" || navigator.connection?.saveData);
 let key;
+function setMode(light){
+  useLight = light;
+  mode.textContent = light ? "Use GPUI" : "Light mode";
+  open.href="./"+key+"/"+(light ? "?mode=light" : "");
+}
+mode.onclick=()=>{setMode(!useLight);stage.src=open.href;};
+stage.addEventListener("load",()=>{
+  const loaded=new URL(stage.contentWindow.location.href);
+  if(loaded.pathname===new URL(open.href).pathname) setMode(loaded.searchParams.get("mode")==="light");
+});
 function show(){
   const name=location.hash.slice(1);
-  key=Object.hasOwn(tasks,name)?name:"gridshift";
+  key=Object.prototype.hasOwnProperty.call(tasks,name)?name:"gridshift";
   document.querySelectorAll("nav a").forEach(link=>{
     if(link.hash==="#"+key)link.setAttribute("aria-current","page");
     else link.removeAttribute("aria-current");
   });
   document.querySelector("#hint").innerHTML=tasks[key];
   stage.title = key + " demo";
-  stage.src=document.querySelector("#open").href="./"+key+"/";
+  setMode(useLight);
+  stage.src=open.href;
 }
 document.querySelector("#size").onclick=e=>{
   const small=stage.classList.toggle("narrow");
@@ -56,8 +72,8 @@ document.querySelector("#size").onclick=e=>{
 };
 document.querySelector("#reset").onclick=()=>{
   if(confirm("Replace this example’s local edits with its original sample data?")){
-    localStorage.removeItem("omni."+key);
-    stage.src="./"+key+"/";
+    try { localStorage.removeItem("omni."+key); } catch { /* Per-session mode */ }
+    stage.src=open.href;
   }
 };
 addEventListener("hashchange",show);

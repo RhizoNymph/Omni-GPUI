@@ -25,10 +25,10 @@ python3 -m http.server 8081 --bind 127.0.0.1 --directory target/pages
 <li>Change the text in <code>docs/*.md</code>. The page order and navigation labels live in <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/scripts/pages.py">the site builder</a>. Relative links to Rust source become GitHub links.</li>
 <li>Edit <a href="style.css">style.css</a> to change the docs theme. The site uses bundled IBM Plex fonts and includes the font license.</li>
 <li>Edit <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/projects/index.html">the gallery launcher</a> to change the exercise prompts. Keep its demo keys aligned with the registry and the site builder.</li>
-<li>To change an app, edit its declaration and rebuild. All five demo routes import one shared WebAssembly module. The browser can reuse the module when you switch examples. A content hash in the asset path changes when the compiled code changes.</li>
+<li>To change an app, edit its declaration and rebuild. All five demo routes share the GPUI WebAssembly module. Light mode uses a separate, smaller <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/crates/gallery-web/src/lib.rs">Rust host</a> and <a href="https://github.com/RhizoNymph/Omni-GPUI/blob/main/web/light.js">browser controls</a>. The browser can reuse the module when you switch examples. A content hash in the asset path changes when the compiled code changes.</li>
 </ul>
 <h2 id="check-and-deploy">Check and deploy</h2>
-<p>Run the checks in <a href="verification.html">Verification</a>, then inspect the preview on a phone-sized and wide viewport. With Playwright and Chromium available, <code>node tests/pages.cjs</code> checks the preview site and its five canvases.</p>
+<p>Run the checks in <a href="verification.html">Verification</a>, then inspect the preview on a phone-sized and wide viewport. With Playwright and Chromium available, <code>node tests/pages.cjs</code> checks the preview site and its five canvases. Run <code>node tests/mobile.cjs</code> for high-density touch input, light mode, saved data across renderers and automatic recovery without WebGL.</p>
 <p>Commit and push the source to <code>main</code> first. From a clean checkout with push access to <code>origin</code>, run the publication command.</p>
 <pre><code class="language-sh">scripts/publish-pages.sh
 </code></pre>

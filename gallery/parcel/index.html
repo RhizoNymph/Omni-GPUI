@@ -5,12 +5,16 @@
 <title>Parcel · Omni GPUI</title>
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#15181e;color:#e1e6ee;font:15px system-ui}
-#launch{position:absolute;inset:24px;pointer-events:none}
+#launch{position:absolute;inset:0;z-index:2;pointer-events:none;padding:24px;background:#15181e;overflow:auto}
+#launch a{pointer-events:auto;display:inline-block;color:#a7c9ff;padding:12px 14px 12px 0}
+#launch [hidden]{display:none}
 </style>
 <body>
-<div id="launch" role="status">Opening workspace…</div>
+<div id="launch" data-light="../runtime/f850ae9dee41491b/light.js"><div id="info" role="status">Opening workspace…</div>
+<a id="alternate" hidden>Open light mode</a><a id="retry" href="" hidden>Retry</a>
+<a id="preview" hidden>View screenshot</a></div>
 <script type="module">
-import init from "../runtime/0bcd943b63999121/omni.js";
+
 // Rust renders the exact same buffer for playback and WAV export on every host.
 let context, source, start, offset;
 window.omniStop = () => {
@@ -40,13 +44,86 @@ window.omniDownload = bytes => {
     setTimeout(() => URL.revokeObjectURL(url), 30000);
 };
 const launch = document.querySelector("#launch");
-try {
-    await init();
-    launch.remove();
-} catch (error) {
-    launch.textContent = "Could not initialize GPUI. " + error.message;
-    console.error(error);
+const info = document.querySelector("#info");
+const light = launch.dataset.light;
+const url = new URL(location.href);
+const compact = light && url.searchParams.get("mode") === "light";
+const route = url.pathname.replace(/\/index\.html$/, "").split("/").filter(Boolean).pop();
+url.searchParams.set("mode", "light");
+const alternate = document.querySelector("#alternate");
+alternate.hidden = !light || compact;
+alternate.href = url.href;
+
+// GPUI reads devicePixelContentBoxSize when advertised. Some embedded browsers
+// return CSS pixels there. In that case use GPUI's contentRect × DPR path.
+// This probe runs only inside the app document, before GPUI installs observers.
+let restoreScale;
+async function checkScale() {
+    if (!window.ResizeObserver || !window.ResizeObserverEntry || devicePixelRatio <= 1) return;
+    const proto = ResizeObserverEntry.prototype;
+    const property = "devicePixelContentBoxSize";
+    const descriptor = Object.getOwnPropertyDescriptor(proto,property);
+    if (!descriptor?.configurable) return;
+    await new Promise(resolve => {
+        const observer = new ResizeObserver(([entry]) => {
+            const reported = entry.devicePixelContentBoxSize?.[0]?.inlineSize || 0;
+            const expected = entry.contentRect.width * devicePixelRatio;
+            if (expected > 0 && Math.abs(reported-expected) > 2) {
+                // GPUI checks for the descriptor just once, when constructing the window.
+                Reflect.deleteProperty(proto,property);
+                restoreScale = () => Object.defineProperty(proto,property,descriptor);
+            }
+            finish();
+        });
+        function finish() {observer.disconnect();clearTimeout(timer);resolve();}
+        const timer = setTimeout(finish,500);
+        observer.observe(document.documentElement);
+    });
 }
+function ready() {
+    document.body.dataset.ready = compact ? "light" : "gpui";
+    launch.remove();
+}
+function failed(error) {
+    if (document.body.dataset.ready) return;
+    if (light && !compact) {
+        location.replace(url.href);
+        return;
+    }
+    info.textContent = "The workspace could not start. " + (error?.message || String(error));
+    document.querySelector("#retry").hidden = false;
+    if (light) {
+        const preview = document.querySelector("#preview");
+        preview.href = "../../screenshots/field-" + route + ".png";
+        preview.hidden = false;
+    }
+}
+async function openDemo() {
+    if (compact) {
+        info.textContent = "Opening light mode…";
+        const {start} = await import(light);
+        await start(route);
+        ready();
+        return;
+    }
+    await checkScale();
+    const {default:init} = await import("../runtime/f850ae9dee41491b/omni.js");
+    await init();
+    // GPUI creates its surface asynchronously after wasm-bindgen returns.
+    const until = performance.now() + 9000;
+    while (performance.now() < until) {
+        if (document.querySelector("body > p")) throw Error("Browser graphics unavailable.");
+        const canvas = document.querySelector("body > canvas");
+        if (canvas && canvas.width && canvas.height && (canvas.width !== 300 || canvas.height !== 150 || innerWidth === 300 && innerHeight === 150)) {
+            await new Promise(requestAnimationFrame);
+            ready();
+            return;
+        }
+        await new Promise(resolve => setTimeout(resolve,80));
+    }
+    throw Error("Graphics startup timed out.");
+}
+openDemo().catch(failed).finally(()=>restoreScale?.());
 </script>
 </body>
 </html>
