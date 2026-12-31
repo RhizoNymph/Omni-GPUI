@@ -1,4 +1,4 @@
-"""Generate the project site from Markdown and one compiled GPUI web runtime."""
+"""Generate the project site from Markdown and the shared browser runtimes."""
 from hashlib import sha256
 from html import escape
 from pathlib import Path
@@ -99,7 +99,7 @@ def render(key):
 
 
 def gallery(out):
-    runtime = ("omni.js", "omni_bg.wasm", "plex.txt")
+    runtime = ("omni.js", "omni_bg.wasm", "compact.js", "compact_bg.wasm", "light.js", "light.css", "plex.txt")
     digest = sha256()
     for name in runtime:
         digest.update((RUNTIME / name).read_bytes())
@@ -109,8 +109,10 @@ def gallery(out):
     for name in runtime:
         shutil.copyfile(RUNTIME / name, dest / name)
     shell = (RUNTIME / "index.html").read_text().replace("./omni.js", f"../runtime/{version}/omni.js")
+    shell = shell.replace('data-light=""', f'data-light="../runtime/{version}/light.js"')
     launcher = (ROOT / "projects/index.html").read_text()
     launcher = launcher.replace('<span id="hint">', '<a href="../">← Docs</a><span id="hint">')
+    launcher = launcher.replace('id="mode" hidden', 'id="mode"')
     (out / "index.html").write_text(launcher)
     for key in DEMOS:
         assert f'href="#{key}"' in launcher

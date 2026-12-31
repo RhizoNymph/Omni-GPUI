@@ -21,11 +21,11 @@ Open [the preview](http://127.0.0.1:8081/Omni-GPUI/). This serves only the gener
 - Change the text in `docs/*.md`. The page order and navigation labels live in [the site builder](../scripts/pages.py). Relative links to Rust source become GitHub links.
 - Edit [style.css](style.css) to change the docs theme. The site uses bundled IBM Plex fonts and includes the font license.
 - Edit [the gallery launcher](../projects/index.html) to change the exercise prompts. Keep its demo keys aligned with the registry and the site builder.
-- To change an app, edit its declaration and rebuild. All five demo routes import one shared WebAssembly module. The browser can reuse the module when you switch examples. A content hash in the asset path changes when the compiled code changes.
+- To change an app, edit its declaration and rebuild. All five demo routes share the GPUI WebAssembly module. Light mode uses a separate, smaller [Rust host](../crates/gallery-web/src/lib.rs) and [browser controls](../web/light.js). The browser can reuse the module when you switch examples. A content hash in the asset path changes when the compiled code changes.
 
 ## Check and deploy
 
-Run the checks in [Verification](verification.md), then inspect the preview on a phone-sized and wide viewport. With Playwright and Chromium available, `node tests/pages.cjs` checks the preview site and its five canvases.
+Run the checks in [Verification](verification.md), then inspect the preview on a phone-sized and wide viewport. With Playwright and Chromium available, `node tests/pages.cjs` checks the preview site and its five canvases. Run `node tests/mobile.cjs` for high-density touch input, light mode, saved data across renderers and automatic recovery without WebGL.
 
 Commit and push the source to `main` first. From a clean checkout with push access to `origin`, run the publication command.
 

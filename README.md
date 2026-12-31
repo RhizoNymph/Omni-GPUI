@@ -4,6 +4,8 @@ Describe what someone should see and change in Rust. Omni GPUI chooses the contr
 
 **[Try the live gallery](https://rhizonymph.github.io/Omni-GPUI/gallery/)** · [Documentation](https://rhizonymph.github.io/Omni-GPUI/) · [Build your first app](docs/first-app.md)
 
+On a phone or a slow connection, try the [lightweight gallery](https://rhizonymph.github.io/Omni-GPUI/gallery/?mode=light). It runs the same app logic using browser controls and needs no WebGL.
+
 ## Try a workflow in a desktop browser
 
 1. Open [Parcel](https://rhizonymph.github.io/Omni-GPUI/gallery/#parcel). Sort **Left** twice and select **P-512**, the order with 96 items left.

@@ -36,7 +36,7 @@ pub struct Track {
 pub struct Pattern {
     pub tracks: Vec<Track>,
 }
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Change {
     Hit(usize, usize),
     Mute(usize),

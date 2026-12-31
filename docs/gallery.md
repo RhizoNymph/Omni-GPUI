@@ -4,6 +4,12 @@ Open the [live gallery](https://rhizonymph.github.io/Omni-GPUI/gallery/) to try 
 
 Start with [Relay](https://rhizonymph.github.io/Omni-GPUI/gallery/#relay) for project-scoped approvals or [Pulse](https://rhizonymph.github.io/Omni-GPUI/gallery/#pulse) for time-based editing. Select **Classic** to compare the same document with the original group layout and **Adaptive** to return. **Pair views** adds a second touch presentation on wide displays. On wide screens, **Narrow view** changes the frame width while keeping the editor alive. **Touch** changes the input mode independently. Use **Done** before switching apps. Switching apps reloads the frame, dropping undo history and any unfinished edit. **Reset sample** in the wide toolbar clears only the selected example's browser document after confirmation.
 
+## Open on a phone
+
+Try [the standard gallery](https://rhizonymph.github.io/Omni-GPUI/gallery/) first. If the canvas stays blank or the connection is slow, choose **Light mode** above the demo or [open the smaller download directly](https://rhizonymph.github.io/Omni-GPUI/gallery/?mode=light). The gallery can switch automatically when the graphics backend fails to start.
+
+Light mode uses native browser controls with the same Rust records, actions, validation and audio mixer. It needs WebAssembly but no WebGL. It shows one column and uses four-step pages in Pulse. Choose **Use GPUI** to return to the canvas and compare layouts. Finish your edit before switching. Saved changes are shared in the same browser, while undo history and playback restart. If the browser blocks storage, light mode may show **Session only**.
+
 ## Run the gallery locally
 
 With local web builds in place, run this from the project root and open [localhost](http://127.0.0.1:8765/).

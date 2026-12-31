@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/omni", "xtask"]
+members = ["crates/omni", "crates/gallery-web", "xtask"]
 resolver = "3"
 
 [package]
