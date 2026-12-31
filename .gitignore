@@ -1,0 +1,9 @@
+/target/
+/target-android.*/
+/dist/
+/.codex-attachments/
+.env
+.env.*
+*.jks
+*.keystore
+__pycache__/

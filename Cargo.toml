@@ -1,0 +1,44 @@
+[workspace]
+members = ["crates/omni", "xtask"]
+resolver = "3"
+
+[package]
+name = "omni-gpui"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+omni = { path = "crates/omni" }
+serde = { version = "1", features = ["derive"] }
+unicode-segmentation = "1"
+gpui = { version = "=0.3.0", default-features = false }
+
+[target.'cfg(not(any(target_family="wasm", target_os="android")))'.dependencies]
+gpui_platform = { version = "=0.3.0", features = ["x11", "wayland", "font-kit"] }
+
+[target.'cfg(target_family="wasm")'.dependencies]
+gpui_platform = { version = "=0.3.0", default-features = false }
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = ["Storage", "Window", "Navigator", "Location"] }
+
+[profile.dev]
+debug = 0
+
+[target.'cfg(target_os="android")'.dependencies]
+gpui-mobile = { git = "https://github.com/itsbalamurali/gpui-mobile", rev = "247d46235e3f5b09db8ef69c216d5ce3b354ce4e", default-features = false }
+android-activity = { version = "0.6", features = ["native-activity"] }
+ndk = { version = "0.9", features = ["audio"] }
+
+[target.'cfg(not(any(target_os="android",target_family="wasm")))'.dev-dependencies]
+gpui = { version = "=0.3.0", features = ["test-support"] }
+
+# Android emulator's Vulkan driver crashes in vk_common_SetDebugUtilsObjectNameEXT.
+# Disable just wgpu's default instance debug flags, keep app assertions enabled.
+[profile.android]
+inherits = "dev"
+[profile.android.package.wgpu-types]
+debug-assertions = false
