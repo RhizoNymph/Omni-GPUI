@@ -1,51 +1,139 @@
 # Omni GPUI
 
-Describe what someone should see and change in Rust. Omni GPUI chooses the controls and layout for the available space and input method. The same app declaration runs on Linux desktop, in a WebAssembly browser tab, and on Android.
+Build a Rust app for Linux desktop, the browser, and Android from one declaration. You define the data, what users can change, and which tasks belong together. Omni GPUI chooses controls and layouts for the available space and input method.
 
-**[Try the live gallery](https://rhizonymph.github.io/Omni-GPUI/gallery/)** · [Documentation](https://rhizonymph.github.io/Omni-GPUI/) · [Build your first app](docs/first-app.md)
+[Developer docs](https://rhizonymph.github.io/Omni-GPUI/) · [Task reference](docs/reference.md) · [Live gallery](https://rhizonymph.github.io/Omni-GPUI/gallery/) · [Lightweight gallery](https://rhizonymph.github.io/Omni-GPUI/gallery/?mode=light)
 
-On a phone or a slow connection, try the [lightweight gallery](https://rhizonymph.github.io/Omni-GPUI/gallery/?mode=light). It runs the same app logic using browser controls and needs no WebGL.
+## Build a stock tracker
 
-## Try a workflow in a desktop browser
+You’ll create an app where a user selects an item, edits the number in stock, and sees how many to reorder. The app saves each item’s count and calculates the reorder quantity from it.
 
-1. Open [Parcel](https://rhizonymph.github.io/Omni-GPUI/gallery/#parcel). Sort **Left** twice and select **P-512**, the order with 96 items left.
-2. Choose **Pack remainder**, then **Seal parcel**. Watch the order move to the end of the queue.
-3. Choose **Narrow view**. Use **Queue** and **Pack** to move between views. The same order stays selected.
-4. Choose **Touch**, then decrease **Packed** once. The seal breaks. **Undo** restores it.
+### 1. Start in the workspace
 
-Use **Classic** to compare the default group layout with the adaptive one. Choose **Adaptive** to switch back. The gallery saves committed changes in your browser. **Reset sample** starts the current demo over. Use fictional data.
-
-[![Parcel showing a sortable queue beside the selected order](docs/screenshots/field-parcel.png)](https://rhizonymph.github.io/Omni-GPUI/gallery/#parcel)
-
-| Try another app | What to do |
-| --- | --- |
-| [Gridshift](https://rhizonymph.github.io/Omni-GPUI/gallery/#gridshift) | Move Start offset to −7 h and watch Quarry’s peak fall below 60 kW. |
-| [Letterpress](https://rhizonymph.github.io/Omni-GPUI/gallery/#letterpress) | Shorten the Café label to 96 characters. Resize while typing, then approve it. |
-| [Relay](https://rhizonymph.github.io/Omni-GPUI/gallery/#relay) | Run a request, switch projects and return to approve it. Providers are local simulations. |
-| [Pulse](https://rhizonymph.github.io/Omni-GPUI/gallery/#pulse) | Play a one-bar loop, add a bass hit and export a WAV. |
-
-## Run your first app on Linux
-
-Start with [Rust and the Linux build dependencies](docs/build.md#linux-desktop). Run these commands in a graphical session.
+Omni GPUI is an experimental Rust workspace. Develop your app in a clone or fork. Install [Rust and the Linux desktop dependencies](docs/build.md#linux-desktop), then run these commands.
 
 ```sh
 git clone https://github.com/RhizoNymph/Omni-GPUI.git
 cd Omni-GPUI
-cargo run --locked --example lights
+mkdir -p projects/stock
 ```
 
-Select **Desk** and drag **Brightness**. With both panes visible, undo from the touch pane. The two views share one document. Lights starts fresh each time you run it.
+### 2. Define your data and tasks
 
-## Make one change
+Create `projects/stock/mod.rs` with the following code. Each `Item` has a stable ID so an edit stays attached to the right item even if the list changes order.
 
-In [the Lights declaration](examples/lights/app.rs), change `step: 5` to `step: 10`. Run the example again and tap **+**. Desk now goes from 60% to 70%. Both controls use the scale you declared.
+```rust
+use omni::{Group, Quantity, Record, Scale, Spec, Tab, Task};
+use serde::{Deserialize, Serialize};
 
-To inspect the layout choices for a full app and run it locally, try Parcel.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Item {
+    id: u64,
+    name: String,
+    count: i32,
+}
+
+impl Record for Item {
+    fn id(&self) -> u64 { self.id }
+    fn label(&self) -> &str { &self.name }
+}
+
+pub fn seed() -> Vec<Item> {
+    vec![
+        Item { id: 1, name: "Notebooks".into(), count: 8 },
+        Item { id: 2, name: "Pens".into(), count: 35 },
+    ]
+}
+
+pub fn spec() -> Spec<Item> {
+    let units = Scale { min: 0, max: 100, step: 1, unit: "pcs" };
+    Spec {
+        key: "stock",
+        title: "Stock",
+        version: 1,
+        quantities: vec![
+            Quantity {
+                key: "count",
+                label: "In stock",
+                scale: units,
+                get: |item| item.count,
+                set: Some(|item, count| item.count = count),
+            },
+            Quantity {
+                key: "reorder",
+                label: "To reorder",
+                scale: units,
+                get: |item| (20 - item.count).max(0),
+                set: None,
+            },
+        ],
+        prose: vec![],
+        commands: vec![],
+        tabs: vec![Tab {
+            key: "inventory",
+            label: "Inventory",
+            groups: vec![
+                Group {
+                    key: "items",
+                    label: "Items",
+                    tasks: vec![Task::Browse],
+                },
+                Group {
+                    key: "supply",
+                    label: "Supply",
+                    tasks: vec![Task::Adjust("count"), Task::Inspect("reorder")],
+                },
+            ],
+        }],
+    }
+}
+```
+
+`Browse` selects the record. `Adjust("count")` writes through the setter. `Inspect("reorder")` reads the calculated value. Giving `Browse` its own group lets the planner place the item list beside the details when there’s room.
+
+### 3. Register the app
+
+The planner and all three hosts use [src/apps.rs](src/apps.rs). Add this module alongside the other project declarations.
+
+```rust
+#[path = "../projects/stock/mod.rs"]
+pub mod stock;
+```
+
+In the same file, insert this arm in `resolve` before the final `_ =>` arm. The name must match `Spec::key`.
+
+```rust
+"stock" => bind(name, target, stock::spec(), stock::seed()),
+```
+
+### 4. Inspect the plan and run it
 
 ```sh
-cargo xtask plan --app parcel
-cargo xtask dist --app parcel --targets desktop
-dist/parcel/desktop/omni-gpui
+cargo xtask plan --app stock
+cargo xtask dist --app stock --targets desktop
+dist/stock/desktop/omni-gpui
 ```
 
-Continue with [your first app](docs/first-app.md), [building for web or Android](docs/build.md), or the [full documentation](https://rhizonymph.github.io/Omni-GPUI/).
+The first command validates your app and prints the controls chosen for each environment. Look for `Scrub` on desktop and `Stepper` on a touch phone. You can run the planner without a display.
+
+In the app, select **Notebooks** and change **In stock** from 8 to 15. **To reorder** should drop from 12 to 5. Switch to **Pens** and check that its count is still 35. Choose **Undo** to reverse the notebook edit.
+
+The packaged app saves committed edits locally. `seed()` supplies initial data only when no saved document exists. See [Connect data](docs/connectors.md) to use your own store.
+
+### 5. Build the same app for another target
+
+After installing the [web](docs/build.md#webassembly) or [Android](docs/build.md#android) prerequisites, run the command for your target.
+
+```sh
+cargo xtask dist --app stock --targets web --release
+cargo xtask dist --app stock --targets android
+```
+
+Serve `dist/stock/web/` over HTTP or install the debug APK from `dist/stock/android/`.
+
+## Where to go next
+
+- [Add text input and approval rules](projects/letterpress/mod.rs) by following how an edit clears a previous approval.
+- [Plot a derived series](projects/gridshift/mod.rs) by pairing a trend with adjustable inputs.
+- [Mount a declaration in an existing GPUI app](examples/lights/main.rs) using an in-memory connector.
+- [Understand layout decisions](docs/reference.md) and [test your app](docs/verification.md).
